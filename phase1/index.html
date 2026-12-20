@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Car Catalog - Spring Boot + Angular - Phase 1 prototype</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f4f5f8;color:#171a21;line-height:1.5}
+html[data-theme=dark] body{background:#14161a;color:#eef0f4}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding:18px 22px;background:#fff;border-bottom:1px solid #dfe3ea}
+html[data-theme=dark] header,html[data-theme=dark] .card{background:#1d2026;border-color:#343945}
+h1{margin:0;font-size:24px;max-width:65ch}.sub{color:#5b6472;margin:4px 0 0;max-width:70ch}html[data-theme=dark] .sub{color:#aab2c0}
+main{max-width:1100px;margin:auto;padding:20px;display:grid;gap:16px}
+.card{background:#fff;border:1px solid #dfe3ea;border-radius:14px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+button,select,input{font:inherit;padding:9px 12px;border:1px solid #c8cfdb;border-radius:9px;background:#fff;color:#171a21}
+html[data-theme=dark] button.secondary,html[data-theme=dark] select,html[data-theme=dark] input{background:#23262e;color:#eef0f4;border-color:#454c5c}
+button{background:#171a21;color:#fff;cursor:pointer;border-color:#171a21;font-weight:600}
+button.secondary{background:#fff;color:#171a21}button.danger{background:#fff;color:#8a1f1f;border-color:#d9a3a3}
+button:disabled{opacity:.45;cursor:not-allowed}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:150px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:#e8ebf1;color:#171a21;font-size:12px;font-weight:700}
+.badge.bad{background:#fde3e3;color:#8a1f1f}.badge.good{background:#dff2e4;color:#14532d}.badge.warn{background:#fff0c2;color:#6b4e00}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #e3e7ee;vertical-align:top}
+html[data-theme=dark] th,html[data-theme=dark] td{border-color:#343945}
+.muted{color:#667085;font-size:14px}.error{color:#8a1f1f;font-weight:600}.ok{color:#14532d;font-weight:600}
+html[data-theme=dark] .error{color:#ff9c9c}html[data-theme=dark] .ok{color:#8fe3ae}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.step{border:2px solid #c8cfdb;border-radius:10px;padding:10px 14px;font-weight:700}
+.step.done{border-color:#14532d}.step.current{border-color:#171a21;text-decoration:underline}
+html[data-theme=dark] .step.current{border-color:#eef0f4}
+ul.log{margin:8px 0;padding-inline-start:20px}ul.log li{margin:6px 0}
+.empty{padding:22px;text-align:center;color:#667085;border:1px dashed #c8cfdb;border-radius:10px}
+:focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
+footer{padding:20px;text-align:center;color:#667085;font-size:13px}
+.progress{height:14px;background:#e8ebf1;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:#171a21;transition:width .2s ease-out}
+html[data-theme=dark] .progress>div{background:#eef0f4}
+</style></head><body>
+<header><div><h1>Car Catalog - Spring Boot + Angular</h1><p class="sub">Add, edit, delete cars. Dummy data in this page only - it does not call the real /api/cars backend.</p><p class="sub" id="demo-note"></p></div>
+<div class="row" style="min-width:320px;flex:0 1 480px">
+<div><label for="lang">Language / Bhasha</label><select id="lang"><option value="en">English (default)</option><option value="hi">Hindi</option><option value="ar">Arabic (RTL)</option></select></div>
+<div><label for="theme">Theme</label><select id="theme"><option value="light">Day (current)</option><option value="system">System</option><option value="dark">Dark</option></select></div>
+<div><button type="button" class="secondary" id="reset">Reset demo</button></div></div></header>
+<main>
+<section class="card"><h2>Cars</h2>
+<label for="q">Search cars</label><input id="q" placeholder="Start typing, e.g. corolla">
+<div id="list" style="margin-top:12px"></div></section>
+<section class="card"><h2 id="form-title">Add a car</h2>
+<label for="name">Car name (required, max 120 characters - same rule as the server)</label>
+<input id="name" maxlength="130" placeholder="e.g. Toyota Corolla">
+<div class="row" style="margin-top:14px"><div><button type="button" id="save">Add car</button></div>
+<div><button type="button" class="secondary" id="cancel-edit">Cancel editing</button></div></div>
+<p id="msg" role="status"></p></section>
+</main>
+<footer>Self-contained Phase 1 prototype. No network calls, no real data, no sign-in. Open this file in any browser.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I18N={en:{demo:'Phase 1 local demo - dummy data only, nothing is sent anywhere.',reset:'Reset demo'},
+hi:{demo:'Phase 1 local demo - sirf dummy data, kuch bhi kahin bheja nahi jata.',reset:'Demo reset karein'},
+ar:{demo:'عرض محلي للمرحلة الأولى - بيانات تجريبية فقط، لا يتم إرسال أي شيء.',reset:'إعادة تعيين العرض'}};
+function applyPrefs(){const l=$('#lang').value,t=$('#theme').value;
+ document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');
+ document.documentElement.dataset.theme=(t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t);
+ $('#demo-note').textContent=I18N[l].demo;$('#reset').textContent=I18N[l].reset;
+ try{localStorage.setItem('p1-lang',l);localStorage.setItem('p1-theme',t);}catch(e){}}
+try{$('#lang').value=localStorage.getItem('p1-lang')||'en';$('#theme').value=localStorage.getItem('p1-theme')||'light';}catch(e){}
+$('#lang').onchange=applyPrefs;$('#theme').onchange=applyPrefs;applyPrefs();
+
+
+let cars=[{id:1,name:'Toyota Corolla (demo)'},{id:2,name:'Honda Civic (demo)'},{id:3,name:'Hyundai Creta (demo)'}];
+let editing=null,nextId=4;
+function render(){const q=$('#q').value.trim().toLowerCase();
+ const rows=cars.filter(c=>!q||c.name.toLowerCase().includes(q));
+ $('#list').innerHTML=rows.length?'<table><tr><th>ID</th><th>Name</th><th>Edit</th><th>Delete (separate)</th></tr>'+
+  rows.map(c=>'<tr><td>'+c.id+'</td><td>'+(editing===c.id?'<strong>Editing: </strong>':'')+esc(c.name)+'</td>'+
+  '<td><button type="button" class="secondary" data-edit="'+c.id+'">Edit</button></td>'+
+  '<td><button type="button" class="danger" data-del="'+c.id+'">Delete</button></td></tr>').join('')+'</table>'
+  :'<div class="empty">'+(cars.length?'No cars match "'+esc(q)+'". Clear the search to see all cars.':'No cars yet. Add your first car below - name is the only field, just like the real API.')+'</div>';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const c=cars.find(x=>x.id===+b.dataset.edit);
+  editing=c.id;$('#name').value=c.name;$('#form-title').textContent='Edit car #'+c.id;$('#save').textContent='Save changes';render();});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const c=cars.find(x=>x.id===+b.dataset.del);
+  if(confirm('Delete "'+c.name+'"? This cannot be undone in this demo.')){cars=cars.filter(x=>x.id!==c.id);
+   if(editing===c.id)resetForm();$('#msg').textContent='Deleted '+c.name+'.';render();}});
+ $('#cancel-edit').disabled=editing===null;
+ $('#cancel-edit').title=editing===null?'Nothing is being edited right now. Use Edit on a car first.':'';}
+function resetForm(){editing=null;$('#name').value='';$('#form-title').textContent='Add a car';$('#save').textContent='Add car';}
+$('#q').oninput=render;
+$('#save').onclick=()=>{const name=$('#name').value.trim();
+ if(!name){$('#msg').innerHTML='<span class="error">Car name is empty. Type a name like Toyota Corolla, then save again.</span>';return;}
+ if(name.length>120){$('#msg').innerHTML='<span class="error">Name is '+name.length+' characters; the server allows max 120. Shorten it, then save again.</span>';return;}
+ if(editing!==null){cars.find(c=>c.id===editing).name=name;$('#msg').innerHTML='<span class="ok">Saved changes to '+esc(name)+'.</span>';}
+ else{cars.push({id:nextId++,name:name});$('#msg').innerHTML='<span class="ok">Added '+esc(name)+'.</span>';}
+ resetForm();render();};
+$('#cancel-edit').onclick=()=>{resetForm();render();};
+$('#reset').onclick=()=>location.reload();
+render();
+
+</script></body></html>
